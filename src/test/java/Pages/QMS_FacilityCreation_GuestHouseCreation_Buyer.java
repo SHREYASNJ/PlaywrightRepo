@@ -55,7 +55,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
     private static final String floorValue ="select[name='roomFloor_0']";
     private static final String Room_Numbers="e.g., 101";
     private static final String rmType="select[name='roomTypeId_0']";
-    private static final String rmPrice="select[name='roomPrice_0']";
+    private static final String rmPrice="input[name='roomPrice_0']";
     private static final String bedCount ="input[name='bedCount_0']";
     private static final String Bed_Type="#bed-type-select";
     private static final String Room_View="button[data-pill-value='courtyard_view']";
@@ -75,7 +75,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
     private static final String images_Tab="5. Images";
     private static final String pricing_Tab="6. Pricing";
     public static final String availablepropertiesCardText="AVAILABLE PROPERTIES";
-
+    private static final String add_Roombtn="#btn-add-room";
 
     public QMS_FacilityCreation_GuestHouseCreation_Buyer(Page page)
     {
@@ -132,6 +132,14 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
                 .evaluate("element => element.scrollTo(0, 0)");
     }
 
+    public void save_Button()
+    {
+        Locator saveBttn = rightFrame.locator(save_Button).nth(0);
+        assertThat(saveBttn).isVisible();
+        assertThat(saveBttn).isEnabled();
+        saveBttn.click();
+    }
+
     public void Create_GeneralInfo(String Module_Name, String Property_Value
             , String PropName, String Region_Name, String SectorName, String IndianState
             , String LocationName, String GH_InchargeName, String ContactValue, String auxArea_Value
@@ -142,17 +150,17 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
                 .setName(genInfo_Tab));
         GeneralInfo.click();
 
-        Locator Module = rightFrame.locator(ModuleDP);
+        Locator Module = rightFrame.locator(ModuleDP).nth(0);
         Module.selectOption(new SelectOption().setLabel(Module_Name));
         assertThat(Module.locator(dp_Selected))
                 .hasText(Module_Name);
 
-        Locator propType = rightFrame.locator(Property_Type);
+        Locator propType = rightFrame.locator(Property_Type).nth(0);
         propType.selectOption(new SelectOption().setLabel(Property_Value));
         assertThat(propType.locator(dp_Selected))
                 .hasText(Property_Value);
 
-        Locator propertyName = rightFrame.locator(prop_Name);
+        Locator propertyName = rightFrame.locator(prop_Name).nth(0);
         propertyName.fill(PropName);
         assertThat(propertyName).hasValue(PropName);
 
@@ -169,7 +177,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         sector.fill(SectorName);
         assertThat(sector).hasValue(SectorName);
 
-        Locator stateName = rightFrame.locator(state);
+        Locator stateName = rightFrame.locator(state).nth(0);
         stateName.scrollIntoViewIfNeeded();
         stateName.selectOption(new SelectOption().setLabel(IndianState));
         assertThat(stateName.locator(dp_Selected))
@@ -202,10 +210,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
 
         scrolltoTOP();
 
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        save_Button();
 
         alertsHandle.alert(PropAlert);
     }
@@ -221,7 +226,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
                 .setName(location_Tab));
         Location_Details.click();
 
-        Locator regionSelect = rightFrame.locator(prop_Region);
+        Locator regionSelect = rightFrame.locator(prop_Region).nth(0);
         regionSelect.selectOption(new SelectOption().setLabel(PropRegion));
         assertThat(regionSelect.locator(dp_Selected))
                 .hasText(PropRegion);
@@ -236,10 +241,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
 
         scrolltoTOP();
 
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        save_Button();
 
         alertsHandle.alert(PropAlert);
 
@@ -253,16 +255,22 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         Locator Blocks_Floors = rightFrame.getByRole(AriaRole.BUTTON,
                 new FrameLocator.GetByRoleOptions()
                 .setName(blocksFloorsDetailsTab));
+        assertThat(Blocks_Floors).isVisible();
+        assertThat(Blocks_Floors).isEnabled();
         Blocks_Floors.click();
 
-     Locator addBlock=rightFrame.locator(add_Block_Button);
+     Locator addBlock=rightFrame.locator(add_Block_Button).nth(0);
+     assertThat(addBlock).isVisible();
+     assertThat(addBlock).isEnabled();
         addBlock.click();
 
-        Locator blockName=rightFrame.getByPlaceholder(blocknamePlaceholder);
+        Locator blockName=rightFrame.getByPlaceholder(blocknamePlaceholder)
+                .nth(0);
         blockName.fill(Block);
         assertThat(blockName).hasValue(Block);
 
-        Locator blockCode=rightFrame.getByPlaceholder(blockcodePlaceholder);
+        Locator blockCode=rightFrame.getByPlaceholder(blockcodePlaceholder)
+                .nth(0);
         blockCode.fill(Code);
         assertThat(blockCode).hasValue(Code);
 
@@ -272,10 +280,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
 
         scrolltoTOP();
 
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        save_Button();
 
         alertsHandle.alert(PropAlert);
     }
@@ -289,6 +294,12 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
                 new FrameLocator.GetByRoleOptions()
                 .setName(rooms_Tab));
         Rooms_Select.click();
+
+
+        Locator addroom_Button=rightFrame.locator(add_Roombtn).nth(0);
+        assertThat(addroom_Button).isVisible();
+        assertThat(addroom_Button).isEnabled();
+        addroom_Button.click();
 
         Locator BlockName= rightFrame.locator(BlockName1);
         String blockValue = BlockName.locator(OptionValue)
@@ -306,7 +317,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         floorName.selectOption(new SelectOption().setLabel(floorValue));
         assertThat(floorName).hasValue(floorValue);
 
-       Locator roomNumber= rightFrame.getByPlaceholder(Room_Numbers);
+        Locator roomNumber= rightFrame.getByPlaceholder(Room_Numbers).nth(0);
         roomNumber.fill(room_Number);
         assertThat(roomNumber).hasValue(room_Number);
 
@@ -324,7 +335,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         bed_Count.fill(Bed_Value);
         assertThat(bed_Count).hasValue(Bed_Value);
 
-        Locator bedType = rightFrame.locator(Bed_Type);
+        Locator bedType = rightFrame.locator(Bed_Type).nth(0);
         bedType.selectOption(new SelectOption().setLabel(BedType));
         assertThat(bedType.locator(dp_Selected))
                 .hasText(BedType);
@@ -343,10 +354,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
 
         scrolltoTOP();
 
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        save_Button();
 
         alertsHandle.alert(PropAlert);
     }
@@ -369,10 +377,8 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         });
         scrolltoTOP();
 
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        save_Button();
+
         alertsHandle.alert(PropAlert);
     }
 
@@ -395,10 +401,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
 
         scrolltoTOP();
 
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        save_Button();
 
         alertsHandle.alert(PropAlert);
 
@@ -428,6 +431,5 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         Locator hallResult = rightFrame.getByText(PropName,
                 new FrameLocator.GetByTextOptions().setExact(true));
         assertThat(hallResult).isVisible();
-    }
     }
     }

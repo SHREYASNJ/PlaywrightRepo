@@ -116,6 +116,20 @@ public class QMS_FacilityManagement_HallCreation_Buyer
         }
     }
 
+    public void scrolltoTOP()
+    {
+        // Scroll to the top of the iframe
+        rightFrame.locator("body")
+                .evaluate("element => element.scrollTo(0, 0)");
+    }
+
+    public void save_Button()
+    {
+        Locator saveBttn = rightFrame.locator(save_Button).nth(0);
+        assertThat(saveBttn).isVisible();
+        assertThat(saveBttn).isEnabled();
+        saveBttn.click();
+    }
     public void create_Hall(String Module_Name, String Property_Value1,
                             String HallName, String Region_Name,
                             String SectorName, String IndianState
@@ -185,13 +199,9 @@ public class QMS_FacilityManagement_HallCreation_Buyer
         desc.fill(DescriptionValue);
         assertThat(desc).hasValue(DescriptionValue);
 
-        // Scroll to the top of the iframe
-        rightFrame.locator("body")
-                .evaluate("element => element.scrollTo(0, 0)");
-        Locator saveBttn = rightFrame.locator(save_Button).nth(0);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        scrolltoTOP();
+
+        save_Button();
 
         alertsHandle.alert(PropAlert);
     }
@@ -199,8 +209,8 @@ public class QMS_FacilityManagement_HallCreation_Buyer
     public void Create_HallLocation_Details(String PropRegion, String estate_Name,
                                         String physicaladdressValue, String PropAlert)
     {
-        rightFrame.locator("body")
-                .evaluate("element => element.scrollTo(0, 0)");
+        scrolltoTOP();
+
         Locator Location_Details = rightFrame.getByRole(AriaRole.BUTTON,
                 new FrameLocator.GetByRoleOptions()
                 .setName(location_Tab));
@@ -219,12 +229,9 @@ public class QMS_FacilityManagement_HallCreation_Buyer
         Locator physicalAddress = rightFrame.getByPlaceholder(physicaladdressPlaceholder);
         physicalAddress.fill(physicaladdressValue);
 
-        rightFrame.locator("body")
-                .evaluate("element => element.scrollTo(0, 0)");
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        scrolltoTOP();
+
+        save_Button();
 
         alertsHandle.alert(PropAlert);
     }
@@ -236,8 +243,8 @@ public void Create_HALL_Details(String hallseatingValue, String Dininghallseatin
                                 String availableFacility1,
                                 String availableFacility2)
 {
-    rightFrame.locator("body")
-            .evaluate("element => element.scrollTo(0, 0)");
+    scrolltoTOP();
+
     Locator HallDetails = rightFrame.getByRole(AriaRole.BUTTON,
             new FrameLocator.GetByRoleOptions()
                     .setName(hallDetailsTab));
@@ -328,12 +335,9 @@ public void Create_HALL_Details(String hallseatingValue, String Dininghallseatin
     waterSupply.check();
     assertThat(waterSupply).isChecked();
 
-    rightFrame.locator("body")
-            .evaluate("element => element.scrollTo(0, 0)");
-    Locator saveBttn = rightFrame.locator(save_Button);
-    assertThat(saveBttn).isVisible();
-    assertThat(saveBttn).isEnabled();
-    saveBttn.click();
+    scrolltoTOP();
+
+    save_Button();
 
     alertsHandle.alert(PropAlert);
 
@@ -357,8 +361,8 @@ public void Create_HALL_Details(String hallseatingValue, String Dininghallseatin
     }
     public void Upload_Images(String PropAlert)
     {
-        rightFrame.locator("body")
-                .evaluate("element => element.scrollTo(0, 0)");
+        scrolltoTOP();
+
         Locator Images = rightFrame.getByRole(
                 AriaRole.BUTTON,
                 new FrameLocator.GetByRoleOptions()
@@ -372,18 +376,14 @@ public void Create_HALL_Details(String hallseatingValue, String Dininghallseatin
                 photo2
         });
         // Save
-        rightFrame.locator("body")
-                .evaluate("element => element.scrollTo(0, 0)");
-        Locator saveBttn = rightFrame.locator(save_Button);
-        assertThat(saveBttn).isVisible();
-        assertThat(saveBttn).isEnabled();
-        saveBttn.click();
+        scrolltoTOP();
+        save_Button();
         alertsHandle.alert(PropAlert);
     }
     public void Publish_Property(String HallName)
     {
-        rightFrame.locator("body")
-                .evaluate("element => element.scrollTo(0, 0)");
+        scrolltoTOP();
+
         Locator Publish_Button = rightFrame.getByRole(AriaRole.BUTTON,
                 new FrameLocator.GetByRoleOptions()
                 .setName(PubProp));
