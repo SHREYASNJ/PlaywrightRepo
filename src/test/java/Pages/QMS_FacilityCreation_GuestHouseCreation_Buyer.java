@@ -1,5 +1,6 @@
 package Pages;
 
+import com.microsoft.playwright.FrameLocator;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
@@ -8,12 +9,26 @@ import org.testng.Assert;
 import com.microsoft.playwright.Dialog;
 import org.testng.Assert;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Properties;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
     Page page;
+    QMS_Faclitiy_Alerts alertsHandle;
+    FrameLocator rightFrame;
+    // Configuration properties
+    private final Properties properties = new Properties();
+    // Image paths
+    private Path photo1;
+    private Path photo2;
+
+    private static final String CreateProp="#AvlProperty";
     private static final String AddNewPropertyButton = "Add New Property";
     private static final String Header = "Create New Property";
     private static final String ModuleDP = "#module-select";
@@ -51,189 +66,231 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
     private static final String PubProp="Publish Property";
     private static final String AvalProp="Available for booking";
     private static final String searchprop="#quarterSearchInput";
+    private static final String rightframe = "iframe[name='right']";
+    private static final String genInfo_Tab = "1. General Info";
+    private static final String dp_Selected = "option:checked";
+    private static final String location_Tab = "2. Location";
+    private static final String blocksFloorsDetailsTab="3. Blocks & Floors";
+    private static final String rooms_Tab="4. Rooms";
+    private static final String images_Tab="5. Images";
+    private static final String pricing_Tab="6. Pricing";
+    public static final String availablepropertiesCardText="AVAILABLE PROPERTIES";
 
-    public QMS_FacilityCreation_GuestHouseCreation_Buyer(Page page) {
-        this.page = page;
+
+    public QMS_FacilityCreation_GuestHouseCreation_Buyer(Page page)
+    {
+        this.page=page;
+        this.rightFrame = page.frameLocator(rightframe);
+        this.alertsHandle=new QMS_Faclitiy_Alerts(page);
+        loadConfig();
     }
 
-    public void GuestHouse_AddProperty() {
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName(AddNewPropertyButton)).click();
-        Locator createPropLabel = page.getByRole(
-                AriaRole.HEADING,
-                new Page.GetByRoleOptions().setName(Header)
-        );
-        assertThat(createPropLabel).hasText(Header);
+    public void GuestHouse_addnewProperty()
+    {
+            Locator AvailableProperty=rightFrame.locator(CreateProp);
+            assertThat(AvailableProperty).isVisible();
+            assertThat(AvailableProperty).isEnabled();
+            AvailableProperty.click();
+
+            Locator createPropLabel = rightFrame.getByRole(AriaRole.HEADING,
+                    new FrameLocator.GetByRoleOptions().setName(Header));
+            assertThat(createPropLabel).hasText(Header);
+    }
+    private void loadConfig()
+    {
+        try (InputStream input = getClass()
+                .getClassLoader()
+                .getResourceAsStream("config.properties"))
+        {
+            if (input == null) {
+                throw new RuntimeException("config.properties not found");
+            }
+            properties.load(input);
+            String imageDirectory =
+                    properties.getProperty("image.directory");
+            if (imageDirectory == null || imageDirectory.isBlank()) {
+                throw new RuntimeException("image.directory is missing");
+            }
+            photo1 = Paths.get(imageDirectory, "PROPERTYPHOTO1.jpg");
+            photo2 = Paths.get(imageDirectory, "PROPERTYPHOTO2.jpg");
+            // Verify image files exist
+            if (!Files.isRegularFile(photo1)) {
+                throw new RuntimeException("Image not found: " + photo1);
+            }
+            if (!Files.isRegularFile(photo2)) {
+                throw new RuntimeException("Image not found: " + photo2);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to load configuration", e);
+        }
+    }
+
+    public void scrolltoTOP()
+    {
+        // Scroll to the top of the iframe
+        rightFrame.locator("body")
+                .evaluate("element => element.scrollTo(0, 0)");
     }
 
     public void Create_GeneralInfo(String Module_Name, String Property_Value
             , String PropName, String Region_Name, String SectorName, String IndianState
             , String LocationName, String GH_InchargeName, String ContactValue, String auxArea_Value
-            , String DescriptionValue)
+            , String DescriptionValue, String PropAlert)
     {
-        Locator GeneralInfo = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName("1. General Info"));
+        Locator GeneralInfo = rightFrame.getByRole(AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                .setName(genInfo_Tab));
         GeneralInfo.click();
 
-        Locator Module = page.locator(ModuleDP);
+        Locator Module = rightFrame.locator(ModuleDP);
         Module.selectOption(new SelectOption().setLabel(Module_Name));
-        assertThat(Module.locator("option:checked"))
+        assertThat(Module.locator(dp_Selected))
                 .hasText(Module_Name);
 
-        Locator propType = page.locator(Property_Type);
+        Locator propType = rightFrame.locator(Property_Type);
         propType.selectOption(new SelectOption().setLabel(Property_Value));
-        assertThat(propType.locator("option:checked"))
+        assertThat(propType.locator(dp_Selected))
                 .hasText(Property_Value);
 
-        Locator propertyName = page.locator(prop_Name);
+        Locator propertyName = rightFrame.locator(prop_Name);
         propertyName.fill(PropName);
         assertThat(propertyName).hasValue(PropName);
 
-        Locator Region = page.locator(RegionDP);
+        Locator Region = rightFrame.locator(RegionDP);
 
         // Scroll until the textbox is visible
         Region.scrollIntoViewIfNeeded();
         Region.selectOption(new SelectOption().setLabel(Region_Name));
-        assertThat(Region.locator("option:checked"))
+        assertThat(Region.locator(dp_Selected))
                 .hasText(Region_Name);
 
-        Locator sector = page.getByPlaceholder(Sector);
+        Locator sector = rightFrame.getByPlaceholder(Sector);
         sector.scrollIntoViewIfNeeded();
         sector.fill(SectorName);
         assertThat(sector).hasValue(SectorName);
 
-        Locator stateName = page.locator(state);
+        Locator stateName = rightFrame.locator(state);
         stateName.scrollIntoViewIfNeeded();
         stateName.selectOption(new SelectOption().setLabel(IndianState));
-        assertThat(stateName.locator("option:checked"))
+        assertThat(stateName.locator(dp_Selected))
                 .hasText(IndianState);
 
-        Locator locationName = page.getByPlaceholder(LocationPlaceholder);
+        Locator locationName = rightFrame.getByPlaceholder(LocationPlaceholder);
         locationName.scrollIntoViewIfNeeded();
         locationName.fill(LocationName);
         assertThat(locationName).hasValue(LocationName);
 
-        Locator inchargeName = page.locator(Incharge_Name);
+        Locator inchargeName = rightFrame.locator(Incharge_Name);
         inchargeName.scrollIntoViewIfNeeded();
         inchargeName.fill(GH_InchargeName);
         assertThat(inchargeName).hasValue(GH_InchargeName);
 
-        Locator Contact = page.locator(Contact_Details);
+        Locator Contact = rightFrame.locator(Contact_Details);
         Contact.scrollIntoViewIfNeeded();
         Contact.fill(ContactValue);
         assertThat(Contact).hasValue(ContactValue);
 
-        Locator aux_Area = page.locator(Auxiliary_Area);
+        Locator aux_Area = rightFrame.locator(Auxiliary_Area);
         aux_Area.scrollIntoViewIfNeeded();
         aux_Area.fill(auxArea_Value);
         assertThat(Contact).hasValue(auxArea_Value);
 
-        Locator desc = page.getByPlaceholder(Description);
+        Locator desc = rightFrame.getByPlaceholder(Description);
         desc.scrollIntoViewIfNeeded();
         desc.fill(DescriptionValue);
         assertThat(desc).hasValue(DescriptionValue);
 
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator saveBttn = page.locator(save_Button);
+        scrolltoTOP();
+
+        Locator saveBttn = rightFrame.locator(save_Button);
         assertThat(saveBttn).isVisible();
         assertThat(saveBttn).isEnabled();
         saveBttn.click();
 
-        page.onceDialog(dialog -> {
-            Assert.assertEquals(
-                    dialog.message(),
-                    "Property created successfully.",
-                    "Alert message validation failed"
-            );
-            dialog.accept();
-        });
+        alertsHandle.alert(PropAlert);
     }
 
+
     public void Create_Location_Details(String PropRegion, String estate_Name,
-                                        String physicaladdressValue)
+                                        String physicaladdressValue, String PropAlert)
     {
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator Location_Details = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName("2. Location"));
+        scrolltoTOP();
+
+        Locator Location_Details = rightFrame.getByRole(AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                .setName(location_Tab));
         Location_Details.click();
 
-        Locator regionSelect = page.locator(prop_Region);
+        Locator regionSelect = rightFrame.locator(prop_Region);
         regionSelect.selectOption(new SelectOption().setLabel(PropRegion));
-        assertThat(regionSelect.locator("option:checked"))
+        assertThat(regionSelect.locator(dp_Selected))
                 .hasText(PropRegion);
 
-        Locator prop_estate = page.locator(estate);
+        Locator prop_estate = rightFrame.locator(estate);
         prop_estate.selectOption(new SelectOption().setLabel(estate_Name));
-        assertThat(prop_estate.locator("option:checked"))
+        assertThat(prop_estate.locator(dp_Selected))
                 .hasText(estate_Name);
 
-        Locator physicalAddress = page.getByPlaceholder(physicaladdressPlaceholder);
+        Locator physicalAddress = rightFrame.getByPlaceholder(physicaladdressPlaceholder);
         physicalAddress.fill(physicaladdressValue);
 
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator saveBttn = page.locator(save_Button);
+        scrolltoTOP();
+
+        Locator saveBttn = rightFrame.locator(save_Button);
         assertThat(saveBttn).isVisible();
         assertThat(saveBttn).isEnabled();
         saveBttn.click();
 
-        page.onceDialog(dialog -> {
-            Assert.assertEquals(
-                    dialog.message(),
-                    "Property updated successfully.",
-                    "Alert message validation failed"
-            );
-            dialog.accept();
-        });
+        alertsHandle.alert(PropAlert);
+
     }
 
     public void Create_Blocks_Floors_Structure(String Block, String Code
-            , String Number_of_Floors)
+            , String Number_of_Floors, String PropAlert)
     {
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator Blocks_Floors = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName("3. Blocks & Floors"));
+        scrolltoTOP();
+
+        Locator Blocks_Floors = rightFrame.getByRole(AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                .setName(blocksFloorsDetailsTab));
         Blocks_Floors.click();
 
-     Locator addBlock=page.locator(add_Block_Button);
+     Locator addBlock=rightFrame.locator(add_Block_Button);
         addBlock.click();
 
-        Locator blockName=page.getByPlaceholder(blocknamePlaceholder);
+        Locator blockName=rightFrame.getByPlaceholder(blocknamePlaceholder);
         blockName.fill(Block);
         assertThat(blockName).hasValue(Block);
 
-        Locator blockCode=page.getByPlaceholder(blockcodePlaceholder);
+        Locator blockCode=rightFrame.getByPlaceholder(blockcodePlaceholder);
         blockCode.fill(Code);
         assertThat(blockCode).hasValue(Code);
 
-        Locator Numberof_Floors= page.locator(Floors);
+        Locator Numberof_Floors= rightFrame.locator(Floors);
         Numberof_Floors.fill(Number_of_Floors);
         assertThat(Numberof_Floors).hasValue(Number_of_Floors);
 
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator saveBttn = page.locator(save_Button);
+        scrolltoTOP();
+
+        Locator saveBttn = rightFrame.locator(save_Button);
         assertThat(saveBttn).isVisible();
         assertThat(saveBttn).isEnabled();
         saveBttn.click();
 
-        page.onceDialog(dialog -> {
-            Assert.assertEquals(
-                    dialog.message(),
-                    "Property updated successfully.",
-                    "Alert message validation failed"
-            );
-            dialog.accept();
-        });
+        alertsHandle.alert(PropAlert);
     }
     public void Create_Rooms(String Block, String Code
             , String Number_of_Floors, String room_Number, String room_Type, String room_Price,
-                             String Bed_Value)
+                             String Bed_Value, String PropAlert, String BedType)
     {
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator Rooms_Select = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName("4. Rooms"));
+        scrolltoTOP();
+
+        Locator Rooms_Select = rightFrame.getByRole(AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                .setName(rooms_Tab));
         Rooms_Select.click();
 
-        Locator BlockName= page.locator(BlockName1);
+        Locator BlockName= rightFrame.locator(BlockName1);
         String blockValue = BlockName.locator(OptionValue)
                 .nth(1)
                 .textContent()
@@ -241,7 +298,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         BlockName.selectOption(new SelectOption().setLabel(blockValue));
         assertThat(BlockName).hasValue(blockValue);
 
-        Locator floorName=page.locator(floorValue);
+        Locator floorName=rightFrame.locator(floorValue);
         String floorValue = floorName.locator(OptionValue)
                 .nth(1)
                 .textContent()
@@ -249,132 +306,128 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         floorName.selectOption(new SelectOption().setLabel(floorValue));
         assertThat(floorName).hasValue(floorValue);
 
-       Locator roomNumber= page.getByPlaceholder(Room_Numbers);
+       Locator roomNumber= rightFrame.getByPlaceholder(Room_Numbers);
         roomNumber.fill(room_Number);
         assertThat(roomNumber).hasValue(room_Number);
 
-        Locator type= page.locator(rmType);
+        Locator type= rightFrame.locator(rmType);
         type.selectOption(new SelectOption().setLabel(room_Type));
-        assertThat(type.locator("option:checked"))
+        assertThat(type.locator(dp_Selected))
                 .hasText(room_Type);
 
-        Locator roomPrice=page.locator(rmPrice);
+        Locator roomPrice=rightFrame.locator(rmPrice);
         roomPrice.fill(room_Price);
         assertThat(roomPrice).hasValue(room_Price);
 
-        Locator bed_Count=page.locator(bedCount);
+        Locator bed_Count=rightFrame.locator(bedCount);
         bed_Count.scrollIntoViewIfNeeded();
         bed_Count.fill(Bed_Value);
         assertThat(bed_Count).hasValue(Bed_Value);
 
-        Locator bedType = page.locator(Bed_Type);
-        bedType.selectOption(new SelectOption().setLabel("Double"));
-        assertThat(bedType.locator("option:checked"))
-                .hasText("Double");
+        Locator bedType = rightFrame.locator(Bed_Type);
+        bedType.selectOption(new SelectOption().setLabel(BedType));
+        assertThat(bedType.locator(dp_Selected))
+                .hasText(BedType);
 
-        Locator courtyardView = page.locator(Room_View).first();
+        Locator courtyardView = rightFrame.locator(Room_View).first();
         courtyardView.scrollIntoViewIfNeeded();
         courtyardView.click();
 
-        Locator Smoking = page.locator(Policies).first();
+        Locator Smoking = rightFrame.locator(Policies).first();
         Smoking.scrollIntoViewIfNeeded();
         Smoking.click();
 
-        Locator quickFeature = page.locator(Quick_Features).first();
+        Locator quickFeature = rightFrame.locator(Quick_Features).first();
         quickFeature.scrollIntoViewIfNeeded();
         quickFeature.click();
 
-        page.evaluate("window.scrollTo(0,0)");
-        Locator saveBttn = page.locator(save_Button);
+        scrolltoTOP();
+
+        Locator saveBttn = rightFrame.locator(save_Button);
         assertThat(saveBttn).isVisible();
         assertThat(saveBttn).isEnabled();
         saveBttn.click();
 
-        page.onceDialog(dialog -> {
-            Assert.assertEquals(
-                    dialog.message(),
-                    "Property updated successfully.",
-                    "Alert message validation failed"
-            );
-            dialog.accept();
-        });
+        alertsHandle.alert(PropAlert);
     }
 
-    public void Upload_Images()
+    public void Upload_Images(String PropAlert)
     {
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator Images = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName("5. Images"));
+        rightFrame.locator("body")
+                .evaluate("element => element.scrollTo(0, 0)");
+        Locator Images = rightFrame.getByRole(
+                AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                        .setName(images_Tab)
+        );
         Images.click();
-
-        Locator uploadPhotos = page.locator(UploadphotoSelector);
-
-        uploadPhotos.setInputFiles(new java.nio.file.Path[] {
-                Paths.get("C:\\Users\\shreyasn\\Downloads\\HOUSE\\PROPERTYPHOTO1.jpg"),
-                Paths.get("C:\\Users\\shreyasn\\Downloads\\HOUSE\\PROPERTYPHOTO2.jpg"),
+        Locator uploadPhotos = rightFrame.locator(UploadphotoSelector);
+        // Upload both images
+        uploadPhotos.setInputFiles(new Path[]{
+                photo1,
+                photo2
         });
+        scrolltoTOP();
 
-        page.evaluate("window.scrollTo(0,0)");
-        Locator saveBttn = page.locator(save_Button);
+        Locator saveBttn = rightFrame.locator(save_Button);
         assertThat(saveBttn).isVisible();
         assertThat(saveBttn).isEnabled();
         saveBttn.click();
-
-        page.onceDialog(dialog -> {
-            Assert.assertEquals(
-                    dialog.message(),
-                    "Property updated successfully.",
-                    "Alert message validation failed"
-            );
-            dialog.accept();
-        });
+        alertsHandle.alert(PropAlert);
     }
 
-    public void Create_pricing()
+    public void Create_pricing(String PropAlert)
     {
-        page.evaluate("window.scrollTo(0, 0)");
-        Locator Pricing = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName("6. Pricing"));
+        scrolltoTOP();
+
+        Locator Pricing = rightFrame.getByRole(AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                .setName(pricing_Tab));
         Pricing.click();
 
-       Locator Property_Amenities = page.locator(amenityID);
+       Locator Property_Amenities = rightFrame.locator(amenityID);
         Property_Amenities.first().scrollIntoViewIfNeeded();
 
         for (int i = 0; i < Property_Amenities.count(); i++)
         {
             Property_Amenities.nth(i).check();
         }
-        page.evaluate("window.scrollTo(0,0)");
-        Locator saveBttn = page.locator(save_Button);
+
+        scrolltoTOP();
+
+        Locator saveBttn = rightFrame.locator(save_Button);
         assertThat(saveBttn).isVisible();
         assertThat(saveBttn).isEnabled();
         saveBttn.click();
 
-        page.onceDialog(dialog -> {
-            Assert.assertEquals(
-                    dialog.message(),
-                    "Property updated successfully.",
-                    "Alert message validation failed"
-            );
-            dialog.accept();
-        });
+        alertsHandle.alert(PropAlert);
+
     }
     public void Publish_Property(String PropName)
     {
-        page.evaluate("window.scrollTo(0,0)");
-        Locator Publish_Button = page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions()
-                .setName(PubProp));
-        assertThat(Publish_Button).isVisible();
-        assertThat(Publish_Button).isEnabled();
-        Publish_Button.click();
+        scrolltoTOP();
 
-        //Locator Publish_Button = page.locator("#btnPublish");
-        //Publish_Button.click();
+        Locator Publish_Button = rightFrame.getByRole(AriaRole.BUTTON,
+                new FrameLocator.GetByRoleOptions()
+                        .setName(PubProp));
+        assertThat(Publish_Button).hasCount(2);
+        assertThat(Publish_Button.nth(1)).isVisible();
+        assertThat(Publish_Button.nth(1)).isEnabled();
+        Publish_Button.nth(1).click();
 
-        Locator search=page.locator(searchprop);
+        Locator availPropCard = rightFrame.getByText(availablepropertiesCardText,
+                new FrameLocator.GetByTextOptions().setExact(true));
+        assertThat(availPropCard).isVisible();
+        availPropCard.click();
+
+        Locator search=rightFrame.locator(searchprop);
+        assertThat(search).isVisible();
+        assertThat(search).isEnabled();
         search.fill(PropName);
 
-        Locator PropAvailablelabelname=page.getByText(AvalProp);
-        assertThat(PropAvailablelabelname).isVisible();
+        Locator hallResult = rightFrame.getByText(PropName,
+                new FrameLocator.GetByTextOptions().setExact(true));
+        assertThat(hallResult).isVisible();
+    }
     }
     }
