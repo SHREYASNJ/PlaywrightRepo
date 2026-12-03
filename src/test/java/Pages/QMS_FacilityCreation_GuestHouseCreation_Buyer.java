@@ -295,7 +295,6 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
                 .setName(rooms_Tab));
         Rooms_Select.click();
 
-
         Locator addroom_Button=rightFrame.locator(add_Roombtn).nth(0);
         assertThat(addroom_Button).isVisible();
         assertThat(addroom_Button).isEnabled();

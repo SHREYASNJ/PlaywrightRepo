@@ -2,8 +2,11 @@ package Test;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import Pages.LogoutPage;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
 import java.io.FileInputStream;
@@ -18,6 +21,7 @@ public class BaseTest
     Playwright playwright;
     Browser browser;
     String baseurl;
+    private static final String leftframe = "#Left-frame";
 
     @BeforeMethod(alwaysRun = true)
     public void setup() throws IOException {
@@ -46,5 +50,28 @@ public class BaseTest
 
         page = browser.newPage();
         baseurl=prop.getProperty(qaURL+".baseurl");
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void tearDown() {
+        try {
+            if (page != null && !page.isClosed()) {
+                Locator logoutButton = page.frameLocator(leftframe)
+                        .locator("#logout-btn");
+                if (logoutButton.isVisible()) {
+                    new LogoutPage(page).Logout_Buyer_Vendor();
+                }
+            }
+        } finally {
+            try {
+                if (browser != null && browser.isConnected()) {
+                    browser.close();
+                }
+            } finally {
+                if (playwright != null) {
+                    playwright.close();
+                }
+            }
+        }
     }
 }
