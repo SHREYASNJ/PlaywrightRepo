@@ -201,7 +201,7 @@ public class QMS_FacilityCreation_GuestHouseCreation_Buyer {
         Locator aux_Area = rightFrame.locator(Auxiliary_Area);
         aux_Area.scrollIntoViewIfNeeded();
         aux_Area.fill(auxArea_Value);
-        assertThat(Contact).hasValue(auxArea_Value);
+        assertThat(aux_Area).hasValue(auxArea_Value);
 
         Locator desc = rightFrame.getByPlaceholder(Description);
         desc.scrollIntoViewIfNeeded();

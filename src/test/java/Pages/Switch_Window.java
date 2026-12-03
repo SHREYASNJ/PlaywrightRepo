@@ -9,8 +9,8 @@ public class Switch_Window {
     Page childPage;
 
     public Switch_Window(Page page) {
-        this.page = this.page;
-        this.parentPage = this.page;
+        this.page = page;
+        this.parentPage = page;
     }
 
     public void Switch_Window_to_Child() {
