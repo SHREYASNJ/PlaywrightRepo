@@ -171,7 +171,7 @@ public class QMS_FacilityManagement_Test extends BaseTest {
     @Test(
             dataProvider = "jsonData",
             groups = {"framework"},
-            dependsOnMethods = "createHallRequestAsEO"
+            dependsOnMethods = "createHallRequestAsEstateOfficer"
     )
     public void createGuestHouseRequestAsEmployee(HashMap<String, String> data) {
         HomePage home = new HomePage(page, baseurl);
